@@ -1,7 +1,7 @@
 ---
 title: "Expansão Topológica e Semântica do Dataset e Dicionário em Português (v2)"
 type: opsx-lite
-status: proposed
+status: archived
 project: "moebio-mind"
 created: "2026-10-11"
 relevant_decisions: ["DEC-0001"]

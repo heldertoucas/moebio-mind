@@ -274,6 +274,88 @@
             background: rgba(59, 130, 246, 0.35);
             color: #ffffff;
         }
+
+        .config-action-btn:focus-visible,
+        .config-slider:focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .config-action-btn.is-active {
+            background: rgba(56, 189, 248, 0.28);
+            border-color: #38bdf8;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .temp-hud-readout {
+            margin-top: 6px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11px;
+        }
+
+        .temp-hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .temp-mode-badge {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+
+        .temp-mode-badge.mode-determinista {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
+        }
+
+        .temp-mode-badge.mode-equilibrado {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+        }
+
+        .temp-mode-badge.mode-criativo {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+        }
+
+        .temp-hud-meta {
+            color: #94a3b8;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        .temp-hud-meter {
+            width: 100%;
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(148, 163, 184, 0.2);
+            overflow: hidden;
+        }
+
+        .temp-hud-meter-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #38bdf8 0%, #10b981 50%, #f59e0b 100%);
+            transition: width 0.15s ease;
+        }
     </style>
 </head>
 
@@ -381,11 +463,21 @@
                             <span class="hud-metric-label">Temperatura (T):</span>
                             <span id="didactic-temp-val" class="hud-metric-val">1.60</span>
                         </div>
-                        <input type="range" id="didactic-temp-slider" class="config-slider" min="0" max="1.6" step="0.05" value="1.6" oninput="window.setSimulatedTemperature(this.value)">
-                        <div class="config-actions">
-                            <button class="config-action-btn" onclick="window.setSimulatedTemperature(0.0)" title="Certeza estrita / determinismo">T = 0.0 (Argmax)</button>
-                            <button class="config-action-btn" onclick="window.setSimulatedTemperature(0.7)" title="Equilíbrio padrão">T = 0.7 (Equilíbrio)</button>
-                            <button class="config-action-btn" onclick="window.setSimulatedTemperature(1.6)" title="Diversidade máxima">T = 1.6 (Máxima)</button>
+                        <input type="range" id="didactic-temp-slider" class="config-slider" min="0" max="1.6" step="0.05" value="1.6" aria-label="Temperatura de amostragem do modelo (0.0 a 1.6)" aria-valuemin="0" aria-valuemax="1.6" aria-valuenow="1.6" oninput="window.setSimulatedTemperature(this.value)">
+                        <div class="config-actions" role="group" aria-label="Predefinições rápidas de temperatura">
+                            <button type="button" class="config-action-btn" data-temp="0.0" aria-pressed="false" aria-label="Definir temperatura 0.0 — modo Determinista (Argmax)" onclick="window.setSimulatedTemperature(0.0)" title="Certeza estrita / determinismo">T = 0.0 (Argmax)</button>
+                            <button type="button" class="config-action-btn" data-temp="0.7" aria-pressed="false" aria-label="Definir temperatura 0.7 — modo Equilibrado" onclick="window.setSimulatedTemperature(0.7)" title="Equilíbrio padrão">T = 0.7 (Equilíbrio)</button>
+                            <button type="button" class="config-action-btn is-active" data-temp="1.6" aria-pressed="true" aria-label="Definir temperatura 1.6 — modo Criativo (dispersão máxima)" onclick="window.setSimulatedTemperature(1.6)" title="Diversidade máxima">T = 1.6 (Máxima)</button>
+                        </div>
+                        <div id="temp-comparative-hud" class="temp-hud-readout" role="status" aria-live="polite" aria-label="Estado comparativo da temperatura ativa">
+                            <div class="temp-hud-row">
+                                <span class="hud-metric-label">Modo ativo (<span id="temp-hud-active-val" class="hud-metric-val">T = 1.60</span>):</span>
+                                <span id="temp-hud-mode-badge" class="temp-mode-badge mode-criativo">Criativo</span>
+                            </div>
+                            <div class="temp-hud-meter" aria-hidden="true">
+                                <div id="temp-hud-meter-fill" class="temp-hud-meter-fill" style="width: 100%;"></div>
+                            </div>
+                            <div id="temp-hud-desc" class="temp-hud-meta">Dispersão máxima da copa · alta entropia entre ramos alternativos.</div>
                         </div>
                     </div>
                 </div>
@@ -410,5 +502,98 @@
     <script type="text/javascript" src="mind/Build.js"></script>
     <script type="text/javascript" src="mind/Draw.js"></script>
     <script type="text/javascript" src="mind/Main.js"></script>
+    <script>
+        (function () {
+            function classifyTemperature(val) {
+                const t = Math.max(0, Math.min(1.6, Number(val) || 0));
+                if (t < 0.35) {
+                    return {
+                        t,
+                        mode: 'Determinista',
+                        cls: 'mode-determinista',
+                        desc: 'Poda estrita (Argmax) · entropia mínima concentrada no tronco dominante.'
+                    };
+                }
+                if (t < 1.15) {
+                    return {
+                        t,
+                        mode: 'Equilibrado',
+                        cls: 'mode-equilibrado',
+                        desc: 'Entropia moderada · combina foco principal com ramificações plausíveis.'
+                    };
+                }
+                return {
+                    t,
+                    mode: 'Criativo',
+                    cls: 'mode-criativo',
+                    desc: 'Dispersão máxima da copa · alta entropia entre ramos alternativos.'
+                };
+            }
+
+            function syncTemperatureHud(rawVal) {
+                const info = classifyTemperature(rawVal);
+                const valEl = document.getElementById('temp-hud-active-val');
+                const badgeEl = document.getElementById('temp-hud-mode-badge');
+                const descEl = document.getElementById('temp-hud-desc');
+                const fillEl = document.getElementById('temp-hud-meter-fill');
+                const sliderEl = document.getElementById('didactic-temp-slider');
+
+                if (valEl) valEl.textContent = 'T = ' + info.t.toFixed(2);
+                if (badgeEl) {
+                    badgeEl.textContent = info.mode;
+                    badgeEl.className = 'temp-mode-badge ' + info.cls;
+                }
+                if (descEl) descEl.textContent = info.desc;
+                if (fillEl) {
+                    const pct = Math.max(4, Math.round((info.t / 1.6) * 100));
+                    fillEl.style.width = pct + '%';
+                }
+                if (sliderEl) sliderEl.setAttribute('aria-valuenow', info.t.toFixed(2));
+
+                const presetButtons = document.querySelectorAll('.config-actions .config-action-btn[data-temp]');
+                presetButtons.forEach(function (btn) {
+                    const preset = Number(btn.getAttribute('data-temp'));
+                    const isActive = Math.abs(preset - info.t) < 0.03;
+                    btn.classList.toggle('is-active', isActive);
+                    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+            }
+
+            if (typeof window.setSimulatedTemperature === 'function') {
+                const originalSetTemp = window.setSimulatedTemperature;
+                window.setSimulatedTemperature = function (val) {
+                    const result = originalSetTemp(val);
+                    syncTemperatureHud(val);
+                    return result;
+                };
+            }
+
+            // Sincronizar também alterações feitas diretamente no controlo de temperatura do canvas
+            const tempValEl = document.getElementById('didactic-temp-val');
+            if (tempValEl && typeof MutationObserver === 'function') {
+                new MutationObserver(function () {
+                    syncTemperatureHud(tempValEl.textContent);
+                }).observe(tempValEl, { childList: true, characterData: true, subtree: true });
+            }
+
+            // Navegação por teclado (setas esquerda/direita) no grupo de botões de predefinição
+            const actionsGroup = document.querySelector('.config-actions');
+            if (actionsGroup) {
+                actionsGroup.addEventListener('keydown', function (e) {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                    const buttons = Array.from(actionsGroup.querySelectorAll('.config-action-btn'));
+                    const idx = buttons.indexOf(document.activeElement);
+                    if (idx === -1) return;
+                    e.preventDefault();
+                    const nextIdx = e.key === 'ArrowRight'
+                        ? (idx + 1) % buttons.length
+                        : (idx - 1 + buttons.length) % buttons.length;
+                    buttons[nextIdx].focus();
+                });
+            }
+
+            syncTemperatureHud(1.6);
+        })();
+    </script>
 
 </body>
