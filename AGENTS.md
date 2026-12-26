@@ -4,7 +4,7 @@
 Simulador interativo 3D e visualizador de espaço semântico / PCA de modelos de linguagem para língua portuguesa, publicado como aplicação estática client-side (Moebius Mind).
 
 ## DU Context & Pointers
-- **Project Dossier**: `02-projects/PRJ-0032/project.md`
+- **Project**: `PRJ-0032` (estado e trabalho no Vault, em `20-projects/PRJ-0032/`, por `dev-v3 work list`)
 - **Repository Identity**: `REP-0031` (Role: frontend)
 - **Memory & Planning**: Gerido via DU Context Engine; propostas sob `openspec/changes/`.
 
